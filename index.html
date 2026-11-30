@@ -1893,7 +1893,7 @@
       window.print();
     }
 
-    // Direct Download as PDF (Single Receipt - Direct & Tested)
+    // Direct Download as PDF (Single Receipt - Direct & Tested across all devices)
     async function downloadSinglePDF(wrapperId, filename) {
       const wrapper = document.getElementById(wrapperId);
       const card = wrapper ? wrapper.querySelector('.receipt-card-s1, .receipt-card-corp') : null;
@@ -1904,16 +1904,30 @@
         inp.setAttribute('value', inp.value);
       });
 
-      // 2. Temporarily lock layout to desktop width
+      // 2. Temporarily lock layout to desktop width and avoid mobile offset clipping
+      const prevBodyWidth = document.body.style.width;
+      const prevBodyMinWidth = document.body.style.minWidth;
+      const prevBodyAlign = document.body.style.alignItems;
+      const prevBodyPadding = document.body.style.padding;
+
       const prevWidth = card.style.width;
+      const prevMinWidth = card.style.minWidth;
       const prevMaxWidth = card.style.maxWidth;
       const prevShadow = card.style.boxShadow;
 
+      document.body.style.width = '850px';
+      document.body.style.minWidth = '850px';
+      document.body.style.alignItems = 'flex-start';
+      document.body.style.padding = '0';
+
       card.style.width = '820px';
+      card.style.minWidth = '820px';
       card.style.maxWidth = '820px';
       card.style.boxShadow = 'none';
 
-      await new Promise(r => setTimeout(r, 100));
+      window.scrollTo(0, 0);
+
+      await new Promise(r => setTimeout(r, 120));
 
       const opt = {
         margin: [8, 8, 8, 8],
@@ -1924,7 +1938,9 @@
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0
+          scrollX: 0,
+          windowWidth: 850,
+          width: 820
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
@@ -1935,7 +1951,13 @@
         console.error('PDF error:', err);
         window.print();
       } finally {
+        document.body.style.width = prevBodyWidth;
+        document.body.style.minWidth = prevBodyMinWidth;
+        document.body.style.alignItems = prevBodyAlign;
+        document.body.style.padding = prevBodyPadding;
+
         card.style.width = prevWidth;
+        card.style.minWidth = prevMinWidth;
         card.style.maxWidth = prevMaxWidth;
         card.style.boxShadow = prevShadow;
       }
@@ -1955,6 +1977,24 @@
         inp.setAttribute('value', inp.value);
       });
 
+      const prevBodyWidth = document.body.style.width;
+      const prevBodyMinWidth = document.body.style.minWidth;
+      const prevBodyAlign = document.body.style.alignItems;
+
+      const prevWidth = container.style.width;
+      const prevMinWidth = container.style.minWidth;
+
+      document.body.style.width = '880px';
+      document.body.style.minWidth = '880px';
+      document.body.style.alignItems = 'flex-start';
+
+      container.style.width = '850px';
+      container.style.minWidth = '850px';
+
+      window.scrollTo(0, 0);
+
+      await new Promise(r => setTimeout(r, 120));
+
       const opt = {
         margin: [10, 8, 10, 8],
         filename: 'Fabrics_Repair_Team_All_Receipts.pdf',
@@ -1964,7 +2004,9 @@
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0
+          scrollX: 0,
+          windowWidth: 880,
+          width: 850
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
@@ -1974,6 +2016,12 @@
       } catch (err) {
         console.error('PDF error:', err);
         window.print();
+      } finally {
+        document.body.style.width = prevBodyWidth;
+        document.body.style.minWidth = prevBodyMinWidth;
+        document.body.style.alignItems = prevBodyAlign;
+        container.style.width = prevWidth;
+        container.style.minWidth = prevMinWidth;
       }
     }
   </script>
