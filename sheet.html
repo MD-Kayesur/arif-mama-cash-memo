@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>4 Vouchers on 1 Page (A4 Sheet) - Fabrics Repair Team</title>
+  <!-- Google Fonts for authentic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Noto+Serif:ital,wght@0,600;0,700;1,400;1,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- html2pdf.js for offline high-fidelity PDF downloads -->
+  <script src="html2pdf.bundle.min.js"></script>
+  <style>
+    /* ==========================================================================
+       RESET & BASE THEME
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2e8f0;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 60px;
+    }
+
+    /* Top Control Bar */
+    .app-header {
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 12px 20px;
+    }
+
+    .header-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-icon {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: white;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    /* Sub Toolbar: Sheet Configuration Controls */
+    .sheet-controls-bar {
+      width: 100%;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 20px;
+    }
+
+    .controls-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .control-group select,
+    .control-group input[type="text"],
+    .control-group input[type="date"] {
+      border: 1px solid #cbd5e1;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .control-group select:focus,
+    .control-group input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    /* ==========================================================================
+       A4 PRINT SHEET CONTAINER (Holds exactly 4 vouchers vertically)
+       ========================================================================== */
+    .sheet-wrapper {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 820px;
+      padding: 0 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Authentic A4 Paper Dimension & Shadows */
+    .a4-page {
+      width: 100%;
+      background: #ffffff;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.05);
+      border-radius: 2px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    /* Cut Guideline between vouchers */
+    .cut-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+      color: #94a3b8;
+      font-size: 11px;
+      font-family: monospace;
+      user-select: none;
+    }
+
+    .cut-line::before,
+    .cut-line::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    /* ==========================================================================
+       VOUCHER SLIP STYLING (Compact for 4-up A4 Layout)
+       ========================================================================== */
+    .voucher-slip {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #d8dee6;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 160px;
+    }
+
+    /* -------------------------------------------------------------
+       VOUCHER STYLE 1: FAIZA LOOK (Exact match to User Photo)
+       ------------------------------------------------------------- */
+    .voucher-slip.v-s1 {
+      background: #fdfbf6;
+      border: 2px solid #5a3512;
+    }
+
+    .v-s1 .slip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px 5px 16px;
+      background: #eceef1;
+      border-bottom: 1px solid #dcdfe4;
+    }
+
+    .v-s1 .slip-company {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #e58200;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .v-s1 .slip-divider-bar {
+      flex: 1;
+      height: 7px;
+      background: #a8adb5;
+      margin: 0 14px 0 12px;
+      border-radius: 1px;
+    }
+
+    .v-s1 .slip-badge-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .v-s1 .slip-badge-outline {
+      position: absolute;
+      left: -6px;
+      top: -2px;
+      bottom: -2px;
+      width: 24px;
+      border: 2px solid #f4a520;
+      border-right: none;
+      border-radius: 20px 0 0 20px;
+    }
+
+    .v-s1 .slip-badge {
+      background: #f4a520;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 14px 3px 10px;
+      border-radius: 20px 0 0 20px;
+      white-space: nowrap;
+    }
+
+    .v-s1 .slip-body {
+      padding: 6px 18px 8px 18px;
+      background: #fdfbf6;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .v-s1 .slip-row {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+
+    .v-s1 .slip-label {
+      font-family: 'Noto Serif', serif;
+      font-style: italic;
+      font-weight: 600;
+      white-space: nowrap;
+      margin-right: 5px;
+      color: #222222;
+      font-size: 11.5px;
+    }
+
+    .v-s1 .slip-dotted-line {
+      flex: 1;
+      border-bottom: 1.2px dotted #555555;
+      height: 18px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .v-s1 .slip-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      color: #0f172a;
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .v-s1 .slip-date-container {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 14px;
+    }
+
+    .v-s1 .slip-date-box {
+      width: 16px;
+      height: 18px;
+      border: 1px solid #b8bfc7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .v-s1 .slip-date-box input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: #1e293b;
+      outline: none;
+      padding: 0;
+    }
+
+    .v-s1 .slip-row-multi {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+
+    .v-s1 .slip-col {
+      display: flex;
+      align-items: flex-end;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .v-s1 .slip-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .v-s1 .slip-tk-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-s1 .slip-tk-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .v-s1 .slip-tk-box {
+      width: 130px;
+      height: 26px;
+      background: #eceef1;
+      border: 1px solid #c8ccd2;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .v-s1 .slip-tk-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .v-s1 .slip-sig-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 130px;
+    }
+
+    .v-s1 .slip-sig-line {
+      width: 100%;
+      border-bottom: 1.2px dotted #555555;
+      height: 8px;
+      margin-bottom: 3px;
+    }
+
+    .v-s1 .slip-sig-text {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #334155;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .v-s1 .slip-footer {
+      display: flex;
+      width: 100%;
+      height: 24px;
+      font-size: 9.5px;
+    }
+
+    .v-s1 .slip-footer-left {
+      flex: 1;
+      background: #f4a520;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 6px;
+      font-weight: 600;
+      font-family: 'Noto Serif', serif;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .v-s1 .slip-footer-right {
+      min-width: 130px;
+      background: #c3c8cf;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      gap: 5px;
+      font-weight: 700;
+      font-style: italic;
+      font-family: 'Poppins', sans-serif;
+      border-left: 1px solid rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
+    /* -------------------------------------------------------------
+       VOUCHER STYLE 2 & 3: CORPORATE GREY & GOLD
+       ------------------------------------------------------------- */
+    .v-corp .corp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px;
+    }
+
+    .theme-grey .corp-header {
+      background: #ccd0d6;
+    }
+
+    .theme-gold .corp-header {
+      background: #cca665;
+    }
+
+    .v-corp .corp-brand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 130px;
+    }
+
+    .v-corp .as-logo-wrap {
+      display: flex;
+      align-items: center;
+      height: 22px;
+    }
+
+    .v-corp .as-logo-svg {
+      height: 20px;
+      width: auto;
+    }
+
+    .v-corp .corp-company-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .v-corp .corp-address-box {
+      font-size: 8.5px;
+      line-height: 1.35;
+      color: #334155;
+      font-weight: 500;
+      padding: 0 12px;
+      border-left: 1px solid rgba(0,0,0,0.08);
+      flex: 1;
+    }
+
+    .v-corp .corp-main-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .v-corp .corp-body {
+      padding: 6px 16px 8px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .v-corp .corp-row {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 5px;
+      font-size: 11px;
+      color: #334155;
+    }
+
+    .v-corp .corp-label {
+      font-weight: 500;
+      white-space: nowrap;
+      margin-right: 5px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .v-corp .corp-line-wrap {
+      flex: 1;
+      border-bottom: 1.2px solid #8e95a0;
+      height: 17px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .theme-gold .corp-line-wrap {
+      border-bottom-color: #baa485;
+    }
+
+    .v-corp .corp-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      color: #0f172a;
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .v-corp .corp-row-multi {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+
+    .v-corp .corp-checkbox {
+      width: 12px;
+      height: 12px;
+      border: 1.2px solid #64748b;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
+    .v-corp .corp-checkbox.checked::after {
+      content: '✓';
+    }
+
+    .v-corp .corp-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+
+    .v-corp .corp-taka-box {
+      width: 110px;
+      height: 24px;
+      border: 1.2px solid #8e95a0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .theme-gold .corp-taka-box {
+      border-color: #baa485;
+    }
+
+    .v-corp .corp-taka-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .v-corp .corp-sig-center,
+    .v-corp .corp-sig-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 95px;
+    }
+
+    .v-corp .corp-sig-line {
+      width: 100%;
+      border-bottom: 1px solid #8e95a0;
+      height: 12px;
+      margin-bottom: 2px;
+    }
+
+    .v-corp .corp-sig-title {
+      font-size: 8.5px;
+      color: #475569;
+    }
+
+    /* Handwriting font class */
+    body.handwriting-font .slip-input,
+    body.handwriting-font .corp-input,
+    body.handwriting-font .slip-tk-box input,
+    body.handwriting-font .corp-taka-box input {
+      font-family: 'Caveat', cursive !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: #003366 !important;
+    }
+
+    /* ==========================================================================
+       PRINT STYLES FOR A4 SHEET
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 4mm 6mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .app-header,
+      .sheet-controls-bar,
+      .no-print {
+        display: none !important;
+      }
+      .sheet-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .a4-page {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+      }
+      .voucher-slip {
+        border: 1px solid #999 !important;
+        page-break-inside: avoid;
+      }
+      .cut-line {
+        margin: 2px 0 !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .controls-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .control-group {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Navigation / Toolbar -->
+  <header class="app-header no-print">
+    <div class="header-content">
+      <div class="brand-title">
+        <div class="badge-icon">4x</div>
+        <div class="brand-text">
+          <h1>4 Vouchers on 1 Page (A4 Sheet)</h1>
+          <p>Fabrics Repair Team • Mirpur-10, Dhaka-1216</p>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <!-- Link back to Single Voucher Studio -->
+        <a href="index.html" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Single Studio
+        </a>
+
+        <!-- Download 4-in-1 Sheet as PDF -->
+        <button class="btn btn-success" onclick="downloadA4PDF()" title="Download A4 Sheet with 4 Vouchers as PDF">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF (4 on 1 Page)
+        </button>
+
+        <!-- Print A4 Sheet -->
+        <button class="btn btn-dark" onclick="window.print()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print A4 Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sheet Configuration Controls -->
+  <section class="sheet-controls-bar no-print">
+    <div class="controls-inner">
+      <!-- Select Style -->
+      <div class="control-group">
+        <label for="style-select">Select Style:</label>
+        <select id="style-select" onchange="changeStyle(this.value)">
+          <option value="s1" selected>Style 1: Fabrics Repair Team (Faiza Look - Orange/Yellow)</option>
+          <option value="s2">Style 2: Fabrics Repair Team (Modern Silver / Grey)</option>
+          <option value="s3">Style 3: Fabrics Repair Team (Warm Gold / Ochre)</option>
+        </select>
+      </div>
+
+      <!-- Auto Numbering -->
+      <div class="control-group">
+        <label for="start-no">Start Serial No:</label>
+        <input type="text" id="start-no" value="0841" style="width: 80px; text-align: center;" oninput="applyAutoNumbering(this.value)">
+      </div>
+
+      <!-- Sync Date Tool -->
+      <div class="control-group">
+        <label for="sync-date">Sync Date:</label>
+        <input type="text" id="sync-date" value="28/11/2026" style="width: 100px; text-align: center;" oninput="applySyncDate(this.value)">
+      </div>
+
+      <!-- Quick Helpers -->
+      <div class="control-group">
+        <button class="btn btn-secondary" onclick="syncSlipOneToAll()" title="Copy all data from Slip 1 to Slips 2, 3, and 4">
+          Sync Slip 1 to All
+        </button>
+        <button class="btn btn-secondary" onclick="toggleBlankPads()" id="btn-blank">
+          Blank Pads
+        </button>
+        <button class="btn btn-secondary" onclick="toggleInk()">
+          Ink Pen
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Printable A4 Page Container -->
+  <main class="sheet-wrapper">
+    <div class="a4-page" id="a4-container">
+      
+      <!-- Voucher 1 -->
+      <div class="voucher-slip-container" id="slip-container-1"></div>
+
+      <!-- Cut Line 1 -->
+      <div class="cut-line">✂ Cut Here</div>
+
+      <!-- Voucher 2 -->
+      <div class="voucher-slip-container" id="slip-container-2"></div>
+
+      <!-- Cut Line 2 -->
+      <div class="cut-line">✂ Cut Here</div>
+
+      <!-- Voucher 3 -->
+      <div class="voucher-slip-container" id="slip-container-3"></div>
+
+      <!-- Cut Line 3 -->
+      <div class="cut-line">✂ Cut Here</div>
+
+      <!-- Voucher 4 -->
+      <div class="voucher-slip-container" id="slip-container-4"></div>
+
+    </div>
+  </main>
+
+  <script>
+    // Templates for the 3 styles (compacted for 4-up A4 sheet printing)
+    const company = {
+      name: "FABRICS REPAIR TEAM",
+      address1: "House: 15, Road: 15, Block: C, Section: 10",
+      address2: "Mirpur, Dhaka-1216.",
+      fullAddress: "House: 15, Road: 15, Block: C, Section: 10, Mirpur, Dhaka-1216.",
+      phone: "01858-153659"
+    };
+
+    let currentStyle = 's1';
+    let isBlank = false;
+    let isInk = false;
+
+    // Generate HTML for a voucher slip
+    function generateSlipHTML(slipIndex, style, serialNo, dateStr) {
+      if (style === 's1') {
+        // Style 1 (Faiza look - exact match to user image)
+        const d = dateStr ? dateStr.replace(/[^0-9]/g, '') : "281126";
+        const d1 = d[0] || '2', d2 = d[1] || '8', m1 = d[2] || '1', m2 = d[3] || '1', y1 = d[4] || '2', y2 = d[5] || '6';
+
+        return `
+          <div class="voucher-slip v-s1">
+            <div class="slip-header">
+              <div class="slip-company">${company.name}</div>
+              <div class="slip-divider-bar"></div>
+              <div class="slip-badge-wrap">
+                <div class="slip-badge-outline"></div>
+                <div class="slip-badge">Money Receipt</div>
+              </div>
+            </div>
+
+            <div class="slip-body">
+              <div class="slip-row">
+                <span class="slip-label">Receipt No.</span>
+                <div class="slip-dotted-line" style="flex: 1.2;">
+                  <input type="text" class="slip-input slip-no" value="${serialNo}" />
+                </div>
+                <div class="slip-date-container">
+                  <span class="slip-label" style="font-style: italic; font-weight: 600;">Date:</span>
+                  <div style="display: flex; gap: 2px;">
+                    <div class="slip-date-box"><input maxlength="1" value="${d1}" /></div>
+                    <div class="slip-date-box"><input maxlength="1" value="${d2}" /></div>
+                    <div class="slip-date-box"><input maxlength="1" value="${m1}" /></div>
+                    <div class="slip-date-box"><input maxlength="1" value="${m2}" /></div>
+                    <div class="slip-date-box"><input maxlength="1" value="${y1}" /></div>
+                    <div class="slip-date-box"><input maxlength="1" value="${y2}" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="slip-row">
+                <span class="slip-label">Received from</span>
+                <div class="slip-dotted-line">
+                  <input type="text" class="slip-input slip-from" value="${isBlank ? '' : 'M/S Al-Baraka Garments & Textiles Ltd.'}" />
+                </div>
+              </div>
+
+              <div class="slip-row">
+                <span class="slip-label">Amount in words</span>
+                <div class="slip-dotted-line">
+                  <input type="text" class="slip-input slip-amount" value="${isBlank ? '' : 'Seventy-Two Thousand Four Hundred Taka Only'}" />
+                </div>
+              </div>
+
+              <div class="slip-row-multi">
+                <div class="slip-col" style="flex: 1.3;">
+                  <span class="slip-label">Payment method / Cheque No.</span>
+                  <div class="slip-dotted-line">
+                    <input type="text" class="slip-input slip-chq" value="${isBlank ? '' : 'CHQ-890214'}" />
+                  </div>
+                </div>
+                <div class="slip-col" style="flex: 1;">
+                  <span class="slip-label">Bank</span>
+                  <div class="slip-dotted-line">
+                    <input type="text" class="slip-input slip-bank" value="${isBlank ? '' : 'Islami Bank Bangladesh'}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="slip-row-multi">
+                <div class="slip-col" style="flex: 1.1;">
+                  <span class="slip-label">Payment date</span>
+                  <div class="slip-dotted-line">
+                    <input type="text" class="slip-input slip-date-text" value="${dateStr}" />
+                  </div>
+                </div>
+                <div class="slip-col" style="flex: 1.2;">
+                  <span class="slip-label">Purpose</span>
+                  <div class="slip-dotted-line">
+                    <input type="text" class="slip-input slip-against" value="${isBlank ? '' : 'Fabric Repair & Mending Work Order #FRT-5028'}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="slip-bottom-row">
+                <div class="slip-tk-group">
+                  <span class="slip-tk-label">TK.</span>
+                  <div class="slip-tk-box">
+                    <input type="text" class="slip-tk" value="${isBlank ? '' : '72,400/-'}" />
+                  </div>
+                </div>
+                <div class="slip-sig-group">
+                  <div class="slip-sig-line"></div>
+                  <span class="slip-sig-text">Authorized Signature</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slip-footer">
+              <div class="slip-footer-left">
+                <span>House: 15, Road: 15, Block: C, Section: 10, Mirpur, Dhaka-1216.</span>
+              </div>
+              <div class="slip-footer-right">
+                <span>01858-153659</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Style 2 (Grey) or Style 3 (Gold)
+        const themeClass = style === 's3' ? 'theme-gold' : 'theme-grey';
+
+        return `
+          <div class="voucher-slip v-corp ${themeClass}">
+            <div class="corp-header">
+              <div class="corp-brand-box">
+                <div class="as-logo-wrap">
+                  <svg class="as-logo-svg" viewBox="0 0 100 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 8H28V14H18V18H26V24H18V32H10V8Z" fill="#ee5929"/>
+                    <path d="M32 8H44C50 8 54 11 54 16C54 20 51 23 46 24L55 32H45L38 25H38V32H32V8ZM38 13V20H43C46 20 48 19 48 16.5C48 14 46 13 43 13H38Z" fill="#2b5c7e"/>
+                  </svg>
+                </div>
+                <span class="corp-company-name">${company.name}</span>
+              </div>
+
+              <div class="corp-address-box">
+                <div>${company.address1}</div>
+                <div>${company.address2} • Mobile: ${company.phone}</div>
+              </div>
+
+              <div>
+                <span class="corp-main-title">MONEY RECEIPT</span>
+              </div>
+            </div>
+
+            <div class="corp-body">
+              <div class="corp-row-multi">
+                <div style="flex: 1.3; display: flex; align-items: flex-end;">
+                  <span class="corp-label">MR. No.</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input slip-no" value="${serialNo}" />
+                  </div>
+                </div>
+                <div style="flex: 1; display: flex; align-items: flex-end;">
+                  <span class="corp-label">Date</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input slip-date-text" value="${dateStr}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="corp-row">
+                <span class="corp-label">Received with thanks from</span>
+                <div class="corp-line-wrap">
+                  <input type="text" class="corp-input slip-from" value="${isBlank ? '' : 'Shahjalal Apparels & Garments Sourcing Ltd.'}" />
+                </div>
+              </div>
+
+              <div class="corp-row">
+                <span class="corp-label">Amount of taka</span>
+                <div class="corp-line-wrap">
+                  <input type="text" class="corp-input slip-amount" value="${isBlank ? '' : 'One Lakh Forty Thousand Taka Only'}" />
+                </div>
+              </div>
+
+              <div class="corp-row-multi">
+                <div style="display: flex; align-items: center; white-space: nowrap; gap: 8px;">
+                  <span class="corp-label">By cash <span class="corp-checkbox ${isBlank ? '' : 'checked'}"></span></span>
+                  <span class="corp-label">Cheque <span class="corp-checkbox"></span></span>
+                </div>
+                <div style="flex: 1; display: flex; align-items: flex-end;">
+                  <span class="corp-label">No.</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input slip-chq" value="${isBlank ? '' : '---'}" />
+                  </div>
+                </div>
+                <div style="flex: 1.1; display: flex; align-items: flex-end;">
+                  <span class="corp-label">Bank</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input slip-bank" value="${isBlank ? '' : 'Cash Payment'}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="corp-row-multi">
+                <div style="flex: 1.6; display: flex; align-items: flex-end;">
+                  <span class="corp-label">for purpose of</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input slip-against" value="${isBlank ? '' : 'Export Fabric Quality Repair & Finishing'}" />
+                  </div>
+                </div>
+                <div style="flex: 1; display: flex; align-items: flex-end;">
+                  <span class="corp-label">Contact</span>
+                  <div class="corp-line-wrap">
+                    <input type="text" class="corp-input" value="${company.phone}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="corp-bottom-row">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="corp-label" style="font-weight: 700;">Taka</span>
+                  <div class="corp-taka-box">
+                    <input type="text" class="slip-tk" value="${isBlank ? '' : '1,40,000/-'}" />
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 20px;">
+                  <div class="corp-sig-center">
+                    <div class="corp-sig-line"></div>
+                    <span class="corp-sig-title">Received by</span>
+                  </div>
+                  <div class="corp-sig-right">
+                    <div class="corp-sig-line"></div>
+                    <span class="corp-sig-title">Authorized Signature</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Render all 4 slips
+    function renderAllSlips() {
+      const baseNo = document.getElementById('start-no').value || "0841";
+      const dateStr = document.getElementById('sync-date').value || "28/11/2026";
+
+      for (let i = 1; i <= 4; i++) {
+        const serial = calculateSerial(baseNo, i - 1);
+        const container = document.getElementById(`slip-container-${i}`);
+        container.innerHTML = generateSlipHTML(i, currentStyle, serial, dateStr);
+      }
+    }
+
+    // Calculate sequential serial number
+    function calculateSerial(baseStr, offset) {
+      // Find numeric portion
+      const match = baseStr.match(/(\d+)$/);
+      if (match) {
+        const numPart = match[1];
+        const prefix = baseStr.slice(0, -numPart.length);
+        const newNum = parseInt(numPart, 10) + offset;
+        const padded = String(newNum).padStart(numPart.length, '0');
+        return prefix + padded;
+      }
+      return `${baseStr}-${offset + 1}`;
+    }
+
+    // Change style selector
+    function changeStyle(newStyle) {
+      currentStyle = newStyle;
+      renderAllSlips();
+    }
+
+    // Auto-numbering input listener
+    function applyAutoNumbering(baseNo) {
+      for (let i = 1; i <= 4; i++) {
+        const serial = calculateSerial(baseNo, i - 1);
+        const input = document.querySelector(`#slip-container-${i} .slip-no`);
+        if (input) input.value = serial;
+      }
+    }
+
+    // Sync date listener
+    function applySyncDate(dateVal) {
+      for (let i = 1; i <= 4; i++) {
+        const input = document.querySelector(`#slip-container-${i} .slip-date-text`);
+        if (input) input.value = dateVal;
+      }
+    }
+
+    // Copy Slip 1 data to Slips 2, 3, 4
+    function syncSlipOneToAll() {
+      const slip1 = document.getElementById('slip-container-1');
+      const fromVal = slip1.querySelector('.slip-from')?.value || '';
+      const amountVal = slip1.querySelector('.slip-amount')?.value || '';
+      const chqVal = slip1.querySelector('.slip-chq')?.value || '';
+      const bankVal = slip1.querySelector('.slip-bank')?.value || '';
+      const againstVal = slip1.querySelector('.slip-against')?.value || '';
+      const tkVal = slip1.querySelector('.slip-tk')?.value || '';
+
+      for (let i = 2; i <= 4; i++) {
+        const slip = document.getElementById(`slip-container-${i}`);
+        if (slip) {
+          if (slip.querySelector('.slip-from')) slip.querySelector('.slip-from').value = fromVal;
+          if (slip.querySelector('.slip-amount')) slip.querySelector('.slip-amount').value = amountVal;
+          if (slip.querySelector('.slip-chq')) slip.querySelector('.slip-chq').value = chqVal;
+          if (slip.querySelector('.slip-bank')) slip.querySelector('.slip-bank').value = bankVal;
+          if (slip.querySelector('.slip-against')) slip.querySelector('.slip-against').value = againstVal;
+          if (slip.querySelector('.slip-tk')) slip.querySelector('.slip-tk').value = tkVal;
+        }
+      }
+    }
+
+    // Toggle Blank Pads
+    function toggleBlankPads() {
+      isBlank = !isBlank;
+      document.getElementById('btn-blank').textContent = isBlank ? "Fill Sample" : "Blank Pads";
+      renderAllSlips();
+    }
+
+    // Toggle Ink Pen Look
+    function toggleInk() {
+      isInk = !isInk;
+      document.body.classList.toggle('handwriting-font', isInk);
+    }
+
+    // Direct Download A4 PDF with all 4 Vouchers
+    function downloadA4PDF() {
+      const element = document.getElementById('a4-container');
+      
+      const opt = {
+        margin: [4, 6, 4, 6],
+        filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2.2, useCORS: true, letterRendering: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save();
+    }
+
+    // Initialize on load
+    renderAllSlips();
+  </script>
+</body>
+</html>
