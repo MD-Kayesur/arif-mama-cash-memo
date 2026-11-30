@@ -343,7 +343,7 @@
 
     .v-s1 .slip-dotted-line {
       flex: 1;
-      border-bottom: 1.2px dotted #555555;
+      border-bottom: 1.5px dotted #333333;
       height: 18px;
       display: flex;
       align-items: flex-end;
@@ -458,7 +458,7 @@
 
     .v-s1 .slip-sig-line {
       width: 100%;
-      border-bottom: 1.2px dotted #555555;
+      border-bottom: 1.5px dotted #333333;
       height: 8px;
       margin-bottom: 3px;
     }
@@ -600,14 +600,14 @@
 
     .v-corp .corp-line-wrap {
       flex: 1;
-      border-bottom: 1.2px solid #8e95a0;
+      border-bottom: 1.5px solid #64748b;
       height: 17px;
       display: flex;
       align-items: flex-end;
     }
 
     .theme-gold .corp-line-wrap {
-      border-bottom-color: #baa485;
+      border-bottom-color: #9a7d46;
     }
 
     .v-corp .corp-input {
@@ -883,7 +883,12 @@
       if (style === 's1') {
         // Style 1 (Faiza look - exact match to user image)
         const d = dateStr ? dateStr.replace(/[^0-9]/g, '') : "281126";
-        const d1 = d[0] || '2', d2 = d[1] || '8', m1 = d[2] || '1', m2 = d[3] || '1', y1 = d[4] || '2', y2 = d[5] || '6';
+        const d1 = isBlank ? '' : (d[0] || '2');
+        const d2 = isBlank ? '' : (d[1] || '8');
+        const m1 = isBlank ? '' : (d[2] || '1');
+        const m2 = isBlank ? '' : (d[3] || '1');
+        const y1 = isBlank ? '' : (d[4] || '2');
+        const y2 = isBlank ? '' : (d[5] || '6');
 
         return `
           <div class="voucher-slip v-s1">
@@ -900,7 +905,7 @@
               <div class="slip-row">
                 <span class="slip-label">Receipt No.</span>
                 <div class="slip-dotted-line" style="flex: 1.2;">
-                  <input type="text" class="slip-input slip-no" value="${serialNo}" />
+                  <input type="text" class="slip-input slip-no" value="${isBlank ? '' : serialNo}" />
                 </div>
                 <div class="slip-date-container">
                   <span class="slip-label" style="font-style: italic; font-weight: 600;">Date:</span>
@@ -948,7 +953,7 @@
                 <div class="slip-col" style="flex: 1.1;">
                   <span class="slip-label">Payment date</span>
                   <div class="slip-dotted-line">
-                    <input type="text" class="slip-input slip-date-text" value="${dateStr}" />
+                    <input type="text" class="slip-input slip-date-text" value="${isBlank ? '' : dateStr}" />
                   </div>
                 </div>
                 <div class="slip-col" style="flex: 1.2;">
@@ -1015,13 +1020,13 @@
                 <div style="flex: 1.3; display: flex; align-items: flex-end;">
                   <span class="corp-label">MR. No.</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-no" value="${serialNo}" />
+                    <input type="text" class="corp-input slip-no" value="${isBlank ? '' : serialNo}" />
                   </div>
                 </div>
                 <div style="flex: 1; display: flex; align-items: flex-end;">
                   <span class="corp-label">Date</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-date-text" value="${dateStr}" />
+                    <input type="text" class="corp-input slip-date-text" value="${isBlank ? '' : dateStr}" />
                   </div>
                 </div>
               </div>
@@ -1189,32 +1194,32 @@
       const container = document.getElementById('a4-container');
       if (!container) return;
 
-      // Create an off-screen staging wrapper locked to standard A4 desktop width (794px = 210mm at 96 DPI)
-      const stage = document.createElement('div');
-      stage.style.position = 'fixed';
-      stage.style.left = '-9999px';
-      stage.style.top = '0';
-      stage.style.width = '794px';
-      stage.style.minWidth = '794px';
-      stage.style.maxWidth = '794px';
-      stage.style.background = '#ffffff';
-      stage.style.padding = '8px 12px';
-      stage.style.boxSizing = 'border-box';
-      stage.style.zIndex = '-99999';
+      const btn = document.querySelector('.toolbar-actions .btn-success') || document.querySelector('.btn-success');
+      const origText = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.innerHTML = '<span>⏳</span> Generating PDF...';
+        btn.style.pointerEvents = 'none';
+      }
 
+      // Clone container for isolated rendering
       const clone = container.cloneNode(true);
-      clone.style.width = '100%';
-      clone.style.maxWidth = '100%';
+      clone.id = 'a4-container-clone';
+      clone.style.width = '794px';
+      clone.style.minWidth = '794px';
+      clone.style.maxWidth = '794px';
       clone.style.boxShadow = 'none';
       clone.style.border = 'none';
-      clone.style.padding = '0';
+      clone.style.margin = '0';
+      clone.style.padding = '8px 12px';
+      clone.style.background = '#ffffff';
 
-      // Copy all live input values
+      // Copy live input values into clone value attributes
       const origInputs = container.querySelectorAll('input, select, textarea');
       const cloneInputs = clone.querySelectorAll('input, select, textarea');
       origInputs.forEach((inp, idx) => {
         if (cloneInputs[idx]) {
           cloneInputs[idx].value = inp.value;
+          cloneInputs[idx].setAttribute('value', inp.value);
         }
       });
 
@@ -1228,27 +1233,48 @@
         }
       });
 
+      // Position stage within visible viewport (0, 0) with high z-index so html2canvas renders it fully
+      const stage = document.createElement('div');
+      stage.id = 'pdf-render-stage';
+      stage.style.position = 'fixed';
+      stage.style.top = '0';
+      stage.style.left = '0';
+      stage.style.width = '794px';
+      stage.style.zIndex = '999999';
+      stage.style.background = '#ffffff';
+      stage.style.boxSizing = 'border-box';
       stage.appendChild(clone);
       document.body.appendChild(stage);
 
       const opt = {
-        margin: [4, 5, 4, 5],
-        filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}.pdf`,
+        margin: [4, 4, 4, 4],
+        filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}${isBlank ? '_Blank' : ''}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
-          scale: 2.2, 
+          scale: 2, 
           useCORS: true, 
           letterRendering: true,
-          windowWidth: 1200 // Ensures exact desktop proportion even on mobile phones
+          scrollY: 0,
+          scrollX: 0,
+          width: 794,
+          windowWidth: 1024
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
       html2pdf().set(opt).from(stage).save().then(() => {
         if (stage.parentNode) stage.parentNode.removeChild(stage);
+        if (btn) {
+          btn.innerHTML = origText;
+          btn.style.pointerEvents = 'auto';
+        }
       }).catch((err) => {
         console.error(err);
         if (stage.parentNode) stage.parentNode.removeChild(stage);
+        if (btn) {
+          btn.innerHTML = origText;
+          btn.style.pointerEvents = 'auto';
+        }
       });
     }
 
