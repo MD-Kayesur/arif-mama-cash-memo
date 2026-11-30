@@ -811,14 +811,14 @@
 
       <!-- Auto Numbering -->
       <div class="control-group">
-        <label for="start-no">Start Serial No:</label>
-        <input type="text" id="start-no" value="0841" style="width: 80px; text-align: center;" oninput="applyAutoNumbering(this.value)">
+        <label for="start-no">Serial No:</label>
+        <input type="text" id="start-no" value="" placeholder="Optional" style="width: 80px; text-align: center;" oninput="applyAutoNumbering(this.value)">
       </div>
 
       <!-- Sync Date Tool -->
       <div class="control-group">
-        <label for="sync-date">Sync Date:</label>
-        <input type="text" id="sync-date" value="28/11/2026" style="width: 100px; text-align: center;" oninput="applySyncDate(this.value)">
+        <label for="sync-date">Date:</label>
+        <input type="text" id="sync-date" value="" placeholder="DD/MM/YYYY" style="width: 100px; text-align: center;" oninput="applySyncDate(this.value)">
       </div>
 
       <!-- Quick Helpers -->
@@ -826,8 +826,8 @@
         <button class="btn btn-secondary" onclick="syncSlipOneToAll()" title="Copy all data from Slip 1 to Slips 2, 3, and 4">
           Sync Slip 1 to All
         </button>
-        <button class="btn btn-secondary" onclick="toggleBlankPads()" id="btn-blank">
-          Blank Pads
+        <button class="btn btn-secondary" onclick="clearAllSlips()" id="btn-clear" title="Clear all typed inputs to blank lines">
+          Clear All
         </button>
         <button class="btn btn-secondary" onclick="toggleInk()">
           Ink Pen
@@ -875,20 +875,14 @@
     };
 
     let currentStyle = 's1';
-    let isBlank = false;
     let isInk = false;
 
-    // Generate HTML for a voucher slip
+    // Generate HTML for a voucher slip (Blank form with dash lines & titles only)
     function generateSlipHTML(slipIndex, style, serialNo, dateStr) {
       if (style === 's1') {
         // Style 1 (Faiza look - exact match to user image)
-        const d = dateStr ? dateStr.replace(/[^0-9]/g, '') : "281126";
-        const d1 = isBlank ? '' : (d[0] || '2');
-        const d2 = isBlank ? '' : (d[1] || '8');
-        const m1 = isBlank ? '' : (d[2] || '1');
-        const m2 = isBlank ? '' : (d[3] || '1');
-        const y1 = isBlank ? '' : (d[4] || '2');
-        const y2 = isBlank ? '' : (d[5] || '6');
+        const d = dateStr ? dateStr.replace(/[^0-9]/g, '') : "";
+        const d1 = d[0] || '', d2 = d[1] || '', m1 = d[2] || '', m2 = d[3] || '', y1 = d[4] || '', y2 = d[5] || '';
 
         return `
           <div class="voucher-slip v-s1">
@@ -905,7 +899,7 @@
               <div class="slip-row">
                 <span class="slip-label">Receipt No.</span>
                 <div class="slip-dotted-line" style="flex: 1.2;">
-                  <input type="text" class="slip-input slip-no" value="${isBlank ? '' : serialNo}" />
+                  <input type="text" class="slip-input slip-no" value="${serialNo || ''}" />
                 </div>
                 <div class="slip-date-container">
                   <span class="slip-label" style="font-style: italic; font-weight: 600;">Date:</span>
@@ -923,14 +917,14 @@
               <div class="slip-row">
                 <span class="slip-label">Received from</span>
                 <div class="slip-dotted-line">
-                  <input type="text" class="slip-input slip-from" value="${isBlank ? '' : 'M/S Al-Baraka Garments & Textiles Ltd.'}" />
+                  <input type="text" class="slip-input slip-from" value="" />
                 </div>
               </div>
 
               <div class="slip-row">
                 <span class="slip-label">Amount in words</span>
                 <div class="slip-dotted-line">
-                  <input type="text" class="slip-input slip-amount" value="${isBlank ? '' : 'Seventy-Two Thousand Four Hundred Taka Only'}" />
+                  <input type="text" class="slip-input slip-amount" value="" />
                 </div>
               </div>
 
@@ -938,13 +932,13 @@
                 <div class="slip-col" style="flex: 1.3;">
                   <span class="slip-label">Payment method / Cheque No.</span>
                   <div class="slip-dotted-line">
-                    <input type="text" class="slip-input slip-chq" value="${isBlank ? '' : 'CHQ-890214'}" />
+                    <input type="text" class="slip-input slip-chq" value="" />
                   </div>
                 </div>
                 <div class="slip-col" style="flex: 1;">
                   <span class="slip-label">Bank</span>
                   <div class="slip-dotted-line">
-                    <input type="text" class="slip-input slip-bank" value="${isBlank ? '' : 'Islami Bank Bangladesh'}" />
+                    <input type="text" class="slip-input slip-bank" value="" />
                   </div>
                 </div>
               </div>
@@ -953,13 +947,13 @@
                 <div class="slip-col" style="flex: 1.1;">
                   <span class="slip-label">Payment date</span>
                   <div class="slip-dotted-line">
-                    <input type="text" class="slip-input slip-date-text" value="${isBlank ? '' : dateStr}" />
+                    <input type="text" class="slip-input slip-date-text" value="${dateStr || ''}" />
                   </div>
                 </div>
                 <div class="slip-col" style="flex: 1.2;">
                   <span class="slip-label">Purpose</span>
                   <div class="slip-dotted-line">
-                    <input type="text" class="slip-input slip-against" value="${isBlank ? '' : 'Fabric Repair & Mending Work Order #FRT-5028'}" />
+                    <input type="text" class="slip-input slip-against" value="" />
                   </div>
                 </div>
               </div>
@@ -968,7 +962,7 @@
                 <div class="slip-tk-group">
                   <span class="slip-tk-label">TK.</span>
                   <div class="slip-tk-box">
-                    <input type="text" class="slip-tk" value="${isBlank ? '' : '72,400/-'}" />
+                    <input type="text" class="slip-tk" value="" />
                   </div>
                 </div>
                 <div class="slip-sig-group">
@@ -1020,13 +1014,13 @@
                 <div style="flex: 1.3; display: flex; align-items: flex-end;">
                   <span class="corp-label">MR. No.</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-no" value="${isBlank ? '' : serialNo}" />
+                    <input type="text" class="corp-input slip-no" value="${serialNo || ''}" />
                   </div>
                 </div>
                 <div style="flex: 1; display: flex; align-items: flex-end;">
                   <span class="corp-label">Date</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-date-text" value="${isBlank ? '' : dateStr}" />
+                    <input type="text" class="corp-input slip-date-text" value="${dateStr || ''}" />
                   </div>
                 </div>
               </div>
@@ -1034,32 +1028,32 @@
               <div class="corp-row">
                 <span class="corp-label">Received with thanks from</span>
                 <div class="corp-line-wrap">
-                  <input type="text" class="corp-input slip-from" value="${isBlank ? '' : 'Shahjalal Apparels & Garments Sourcing Ltd.'}" />
+                  <input type="text" class="corp-input slip-from" value="" />
                 </div>
               </div>
 
               <div class="corp-row">
                 <span class="corp-label">Amount of taka</span>
                 <div class="corp-line-wrap">
-                  <input type="text" class="corp-input slip-amount" value="${isBlank ? '' : 'One Lakh Forty Thousand Taka Only'}" />
+                  <input type="text" class="corp-input slip-amount" value="" />
                 </div>
               </div>
 
               <div class="corp-row-multi">
                 <div style="display: flex; align-items: center; white-space: nowrap; gap: 8px;">
-                  <span class="corp-label">By cash <span class="corp-checkbox ${isBlank ? '' : 'checked'}"></span></span>
+                  <span class="corp-label">By cash <span class="corp-checkbox"></span></span>
                   <span class="corp-label">Cheque <span class="corp-checkbox"></span></span>
                 </div>
                 <div style="flex: 1; display: flex; align-items: flex-end;">
                   <span class="corp-label">No.</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-chq" value="${isBlank ? '' : '---'}" />
+                    <input type="text" class="corp-input slip-chq" value="" />
                   </div>
                 </div>
                 <div style="flex: 1.1; display: flex; align-items: flex-end;">
                   <span class="corp-label">Bank</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-bank" value="${isBlank ? '' : 'Cash Payment'}" />
+                    <input type="text" class="corp-input slip-bank" value="" />
                   </div>
                 </div>
               </div>
@@ -1068,13 +1062,13 @@
                 <div style="flex: 1.6; display: flex; align-items: flex-end;">
                   <span class="corp-label">for purpose of</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input slip-against" value="${isBlank ? '' : 'Export Fabric Quality Repair & Finishing'}" />
+                    <input type="text" class="corp-input slip-against" value="" />
                   </div>
                 </div>
                 <div style="flex: 1; display: flex; align-items: flex-end;">
                   <span class="corp-label">Contact</span>
                   <div class="corp-line-wrap">
-                    <input type="text" class="corp-input" value="${company.phone}" />
+                    <input type="text" class="corp-input" value="" />
                   </div>
                 </div>
               </div>
@@ -1083,7 +1077,7 @@
                 <div style="display: flex; align-items: center; gap: 6px;">
                   <span class="corp-label" style="font-weight: 700;">Taka</span>
                   <div class="corp-taka-box">
-                    <input type="text" class="slip-tk" value="${isBlank ? '' : '1,40,000/-'}" />
+                    <input type="text" class="slip-tk" value="" />
                   </div>
                 </div>
 
@@ -1106,14 +1100,21 @@
 
     // Render all 4 slips
     function renderAllSlips() {
-      const baseNo = document.getElementById('start-no').value || "0841";
-      const dateStr = document.getElementById('sync-date').value || "28/11/2026";
+      const baseNo = document.getElementById('start-no').value || "";
+      const dateStr = document.getElementById('sync-date').value || "";
 
       for (let i = 1; i <= 4; i++) {
-        const serial = calculateSerial(baseNo, i - 1);
+        const serial = baseNo ? calculateSerial(baseNo, i - 1) : "";
         const container = document.getElementById(`slip-container-${i}`);
         container.innerHTML = generateSlipHTML(i, currentStyle, serial, dateStr);
       }
+    }
+
+    // Clear all inputs back to pristine blank forms
+    function clearAllSlips() {
+      document.getElementById('start-no').value = "";
+      document.getElementById('sync-date').value = "";
+      renderAllSlips();
     }
 
     // Calculate sequential serial number
@@ -1174,13 +1175,6 @@
           if (slip.querySelector('.slip-tk')) slip.querySelector('.slip-tk').value = tkVal;
         }
       }
-    }
-
-    // Toggle Blank Pads
-    function toggleBlankPads() {
-      isBlank = !isBlank;
-      document.getElementById('btn-blank').textContent = isBlank ? "Fill Sample" : "Blank Pads";
-      renderAllSlips();
     }
 
     // Toggle Ink Pen Look
@@ -1248,7 +1242,7 @@
 
       const opt = {
         margin: [4, 4, 4, 4],
-        filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}${isBlank ? '_Blank' : ''}.pdf`,
+        filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
           scale: 2, 

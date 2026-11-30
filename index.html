@@ -1274,9 +1274,9 @@
           <span id="ink-text">Ink Pen</span>
         </button>
 
-        <button class="btn btn-secondary" onclick="toggleSampleData()" id="btn-sample">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <span id="sample-text">Blank Pads</span>
+        <button class="btn btn-secondary" onclick="clearAllInputs()" id="btn-clear" title="Clear all typed inputs to blank lines">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span id="sample-text">Clear All</span>
         </button>
 
         <button class="btn btn-secondary" onclick="downloadAllPDF()" title="Download high quality PDF file">
@@ -1335,7 +1335,7 @@
               <span class="s1-label">Receipt No.</span>
               <div class="s1-dotted-wrap">
                 <div class="s1-dotted-line">
-                  <input type="text" class="s1-input" value="0842" placeholder=" " />
+                  <input type="text" class="s1-input" value="" placeholder=" " />
                 </div>
               </div>
             </div>
@@ -1344,28 +1344,22 @@
               <span class="s1-label" style="font-style: italic; font-weight: 600;">Date:</span>
               <div class="s1-date-boxes">
                 <div class="s1-date-box">
-                  <input maxlength="1" value="2" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
                 <div class="s1-date-box">
-                  <input maxlength="1" value="8" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
                 <div class="s1-date-box">
-                  <input maxlength="1" value="1" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
                 <div class="s1-date-box">
-                  <input maxlength="1" value="1" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
                 <div class="s1-date-box">
-                  <input maxlength="1" value="2" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
                 <div class="s1-date-box">
-                  <input maxlength="1" value="6" placeholder=" " />
-                  <span class="box-placeholder"> </span>
+                  <input maxlength="1" value="" placeholder=" " />
                 </div>
               </div>
             </div>
@@ -1376,7 +1370,7 @@
             <span class="s1-label">Received from</span>
             <div class="s1-dotted-wrap">
               <div class="s1-dotted-line">
-                <input type="text" class="s1-input" value="M/S Al-Baraka Garments & Textiles Ltd." />
+                <input type="text" class="s1-input" value="" />
               </div>
             </div>
           </div>
@@ -1386,7 +1380,7 @@
             <span class="s1-label">Amount in words</span>
             <div class="s1-dotted-wrap">
               <div class="s1-dotted-line">
-                <input type="text" class="s1-input" value="Seventy-Two Thousand Four Hundred Taka Only" />
+                <input type="text" class="s1-input" value="" />
               </div>
             </div>
           </div>
@@ -1397,7 +1391,7 @@
               <span class="s1-label">Payment method / Cheque No.</span>
               <div class="s1-dotted-wrap">
                 <div class="s1-dotted-line">
-                  <input type="text" class="s1-input" value="CHQ-890214" />
+                  <input type="text" class="s1-input" value="" />
                 </div>
               </div>
             </div>
@@ -1406,7 +1400,7 @@
               <span class="s1-label">Bank</span>
               <div class="s1-dotted-wrap">
                 <div class="s1-dotted-line">
-                  <input type="text" class="s1-input" value="Islami Bank Bangladesh" />
+                  <input type="text" class="s1-input" value="" />
                 </div>
               </div>
             </div>
@@ -1427,7 +1421,7 @@
               <span class="s1-label">Purpose</span>
               <div class="s1-dotted-wrap">
                 <div class="s1-dotted-line">
-                  <input type="text" class="s1-input" value="Fabric Repair & Mending Work Order #FRT-5028" />
+                  <input type="text" class="s1-input" value="" />
                 </div>
               </div>
             </div>
@@ -1438,7 +1432,7 @@
             <div class="s1-tk-group">
               <span class="s1-tk-label">TK.</span>
               <div class="s1-tk-box">
-                <input type="text" value="72,400/-" />
+                <input type="text" value="" />
               </div>
             </div>
 
@@ -1531,14 +1525,14 @@
             <div class="corp-col" style="flex: 1.3;">
               <span class="corp-label">MR. No.</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="MR-4920" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1;">
               <span class="corp-label">Date</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="28/11/2026" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1547,7 +1541,7 @@
           <div class="corp-row">
             <span class="corp-label">Received with thanks from</span>
             <div class="corp-line-wrap">
-              <input type="text" class="corp-input" value="Shahjalal Apparels & Garments Sourcing Ltd." />
+              <input type="text" class="corp-input" value="" />
             </div>
           </div>
 
@@ -1555,7 +1549,7 @@
           <div class="corp-row">
             <span class="corp-label">Amount of taka</span>
             <div class="corp-line-wrap">
-              <input type="text" class="corp-input" value="One Lakh Forty Thousand Taka Only" />
+              <input type="text" class="corp-input" value="" />
             </div>
           </div>
 
@@ -1564,7 +1558,7 @@
             <div style="display: flex; align-items: center; white-space: nowrap;">
               <label class="corp-check-group" onclick="toggleCheckbox(this)">
                 <span class="corp-label">By cash</span>
-                <span class="corp-checkbox checked"></span>
+                <span class="corp-checkbox"></span>
               </label>
               <label class="corp-check-group" onclick="toggleCheckbox(this)">
                 <span class="corp-label">Cheque</span>
@@ -1575,21 +1569,21 @@
             <div class="corp-col" style="flex: 1.1;">
               <span class="corp-label">No.</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="---" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1.2;">
               <span class="corp-label">Bank</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="Cash Payment" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 0.9;">
               <span class="corp-label">Date</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="28/11/2026" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1599,14 +1593,14 @@
             <div class="corp-col col-full" style="flex: 1.6;">
               <span class="corp-label">for the purpose of</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="Export Fabric Quality Repair & Finishing Services" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1;">
               <span class="corp-label">Contact No</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="01858-153659" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1616,7 +1610,7 @@
             <div class="corp-taka-group">
               <span class="corp-taka-label">Taka</span>
               <div class="corp-taka-box">
-                <input type="text" value="1,40,000/-" />
+                <input type="text" value="" />
               </div>
             </div>
 
@@ -1703,14 +1697,14 @@
             <div class="corp-col" style="flex: 1.3;">
               <span class="corp-label">MR. No.</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="MR-5810" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1;">
               <span class="corp-label">Date</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="28/11/2026" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1719,7 +1713,7 @@
           <div class="corp-row">
             <span class="corp-label">Received with thanks from</span>
             <div class="corp-line-wrap">
-              <input type="text" class="corp-input" value="Bengal Garments & Apparel Manufacturing" />
+              <input type="text" class="corp-input" value="" />
             </div>
           </div>
 
@@ -1727,7 +1721,7 @@
           <div class="corp-row">
             <span class="corp-label">Amount of taka</span>
             <div class="corp-line-wrap">
-              <input type="text" class="corp-input" value="Ninety-Five Thousand Taka Only" />
+              <input type="text" class="corp-input" value="" />
             </div>
           </div>
 
@@ -1740,28 +1734,28 @@
               </label>
               <label class="corp-check-group" onclick="toggleCheckbox(this)">
                 <span class="corp-label">Cheque</span>
-                <span class="corp-checkbox checked"></span>
+                <span class="corp-checkbox"></span>
               </label>
             </div>
 
             <div class="corp-col" style="flex: 1.1;">
               <span class="corp-label">No.</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="CQ-390184" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1.2;">
               <span class="corp-label">Bank</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="BRAC Bank Ltd." />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 0.9;">
               <span class="corp-label">Date</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="26/11/2026" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1771,14 +1765,14 @@
             <div class="corp-col col-full" style="flex: 1.6;">
               <span class="corp-label">for the purpose of</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="Fabric Mending, Weaving Repair & Quality Inspection" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
 
             <div class="corp-col" style="flex: 1;">
               <span class="corp-label">Contact No</span>
               <div class="corp-line-wrap">
-                <input type="text" class="corp-input" value="01858-153659" />
+                <input type="text" class="corp-input" value="" />
               </div>
             </div>
           </div>
@@ -1788,7 +1782,7 @@
             <div class="corp-taka-group">
               <span class="corp-taka-label">Taka</span>
               <div class="corp-taka-box">
-                <input type="text" value="95,000/-" />
+                <input type="text" value="" />
               </div>
             </div>
 
@@ -1861,41 +1855,12 @@
       textSpan.textContent = isInk ? "Typed Font" : "Ink Pen";
     }
 
-    // Toggle Sample Data / Blank Voucher Pad
-    let isBlank = false;
-    const sampleValues = {};
-
-    function storeInitialValues() {
-      document.querySelectorAll('input').forEach((input, idx) => {
-        sampleValues[idx] = input.value;
+    // Clear all inputs back to pristine blank forms
+    function clearAllInputs() {
+      document.querySelectorAll('input').forEach(input => {
+        input.value = "";
       });
-    }
-    storeInitialValues();
-
-    function toggleSampleData() {
-      isBlank = !isBlank;
-      const btnText = document.getElementById('sample-text');
-      const inputs = document.querySelectorAll('input');
-
-      if (isBlank) {
-        btnText.textContent = "Fill Sample";
-        inputs.forEach(input => {
-          input.value = "";
-        });
-        document.querySelectorAll('.corp-checkbox').forEach(cb => cb.classList.remove('checked'));
-      } else {
-        btnText.textContent = "Blank Pads";
-        inputs.forEach((input, idx) => {
-          if (sampleValues[idx] !== undefined) {
-            input.value = sampleValues[idx];
-          }
-        });
-        // Re-check defaults
-        const s2Cash = document.querySelector('#wrap-s2 .corp-check-group:first-child .corp-checkbox');
-        if (s2Cash) s2Cash.classList.add('checked');
-        const s3Chq = document.querySelector('#wrap-s3 .corp-check-group:last-child .corp-checkbox');
-        if (s3Chq) s3Chq.classList.add('checked');
-      }
+      document.querySelectorAll('.corp-checkbox').forEach(cb => cb.classList.remove('checked'));
     }
 
     // Print Single Style
@@ -1974,7 +1939,7 @@
 
       const opt = {
         margin: [10, 8, 10, 8],
-        filename: filename || `Fabrics_Repair_Team_Receipt${isBlank ? '_Blank' : ''}.pdf`,
+        filename: filename || 'Fabrics_Repair_Team_Receipt.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
           scale: 2.2, 
@@ -2040,7 +2005,7 @@
 
       const opt = {
         margin: [10, 8, 10, 8],
-        filename: `Fabrics_Repair_Team_All_Receipts${isBlank ? '_Blank' : ''}.pdf`,
+        filename: 'Fabrics_Repair_Team_All_Receipts.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
           scale: 2, 
