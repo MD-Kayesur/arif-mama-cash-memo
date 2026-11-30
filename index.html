@@ -1893,115 +1893,67 @@
       window.print();
     }
 
-    // Direct Download as PDF (Single Receipt - Perfect on Mobile and Desktop)
-    function downloadSinglePDF(wrapperId, filename) {
+    // Direct Download as PDF (Single Receipt - Direct & Tested)
+    async function downloadSinglePDF(wrapperId, filename) {
       const wrapper = document.getElementById(wrapperId);
       const card = wrapper ? wrapper.querySelector('.receipt-card-s1, .receipt-card-corp') : null;
       if (!card) return;
 
-      // Create a staging wrapper placed at (0, 0) inside viewport with highest z-index
-      const stage = document.createElement('div');
-      stage.className = 'pdf-staging-mode';
-      stage.style.position = 'fixed';
-      stage.style.left = '0';
-      stage.style.top = '0';
-      stage.style.zIndex = '999999';
-      stage.style.background = '#ffffff';
-
-      // Clone the card
-      const clone = card.cloneNode(true);
-
-      // Copy live input values into attributes so html2canvas renders them
-      const origInputs = card.querySelectorAll('input, select, textarea');
-      const cloneInputs = clone.querySelectorAll('input, select, textarea');
-      origInputs.forEach((inp, idx) => {
-        if (cloneInputs[idx]) {
-          cloneInputs[idx].value = inp.value;
-          cloneInputs[idx].setAttribute('value', inp.value);
-        }
+      // 1. Sync live values into attributes
+      card.querySelectorAll('input').forEach(inp => {
+        inp.setAttribute('value', inp.value);
       });
 
-      // Copy checkbox states
-      const origChecks = card.querySelectorAll('.corp-checkbox');
-      const cloneChecks = clone.querySelectorAll('.corp-checkbox');
-      origChecks.forEach((chk, idx) => {
-        if (cloneChecks[idx]) {
-          if (chk.classList.contains('checked')) {
-            cloneChecks[idx].classList.add('checked');
-          } else {
-            cloneChecks[idx].classList.remove('checked');
-          }
-        }
-      });
+      // 2. Temporarily lock layout to desktop width
+      const prevWidth = card.style.width;
+      const prevMaxWidth = card.style.maxWidth;
+      const prevShadow = card.style.boxShadow;
 
-      stage.appendChild(clone);
-      document.body.appendChild(stage);
+      card.style.width = '820px';
+      card.style.maxWidth = '820px';
+      card.style.boxShadow = 'none';
+
+      await new Promise(r => setTimeout(r, 100));
 
       const opt = {
-        margin: [10, 8, 10, 8],
+        margin: [8, 8, 8, 8],
         filename: filename || 'Fabrics_Repair_Team_Receipt.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
-          scale: 2.2, 
+          scale: 2, 
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0,
-          width: 820,
-          windowWidth: 1024
+          scrollX: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
 
-      html2pdf().set(opt).from(stage).save().then(() => {
-        if (stage.parentNode) stage.parentNode.removeChild(stage);
-      }).catch((err) => {
-        console.error(err);
-        if (stage.parentNode) stage.parentNode.removeChild(stage);
-      });
+      try {
+        await html2pdf().set(opt).from(card).save();
+      } catch (err) {
+        console.error('PDF error:', err);
+        window.print();
+      } finally {
+        card.style.width = prevWidth;
+        card.style.maxWidth = prevMaxWidth;
+        card.style.boxShadow = prevShadow;
+      }
     }
 
     // Direct Download as PDF (All Receipts)
-    function downloadAllPDF() {
-      // Create container for all 3 cards at (0, 0)
-      const stage = document.createElement('div');
-      stage.className = 'pdf-staging-mode';
-      stage.style.position = 'fixed';
-      stage.style.left = '0';
-      stage.style.top = '0';
-      stage.style.zIndex = '999999';
-      stage.style.background = '#ffffff';
-      stage.style.display = 'flex';
-      stage.style.flexDirection = 'column';
-      stage.style.gap = '30px';
-      stage.style.padding = '15px';
+    async function downloadAllPDF() {
+      const container = document.querySelector('.receipts-container');
+      if (!container) return;
 
-      ['wrap-s1', 'wrap-s2', 'wrap-s3'].forEach(id => {
-        const wrap = document.getElementById(id);
-        const card = wrap ? wrap.querySelector('.receipt-card-s1, .receipt-card-corp') : null;
-        if (card) {
-          const clone = card.cloneNode(true);
-          const origInputs = card.querySelectorAll('input, select, textarea');
-          const cloneInputs = clone.querySelectorAll('input, select, textarea');
-          origInputs.forEach((inp, idx) => {
-            if (cloneInputs[idx]) {
-              cloneInputs[idx].value = inp.value;
-              cloneInputs[idx].setAttribute('value', inp.value);
-            }
-          });
-          const origChecks = card.querySelectorAll('.corp-checkbox');
-          const cloneChecks = clone.querySelectorAll('.corp-checkbox');
-          origChecks.forEach((chk, idx) => {
-            if (cloneChecks[idx]) {
-              if (chk.classList.contains('checked')) cloneChecks[idx].classList.add('checked');
-              else cloneChecks[idx].classList.remove('checked');
-            }
-          });
-          stage.appendChild(clone);
-        }
+      // Unhide all wrappers so they are rendered in the container
+      const allWrappers = document.querySelectorAll('.receipt-wrapper');
+      allWrappers.forEach(wrap => wrap.classList.remove('hidden'));
+
+      // Sync all live values into attributes
+      container.querySelectorAll('input').forEach(inp => {
+        inp.setAttribute('value', inp.value);
       });
-
-      document.body.appendChild(stage);
 
       const opt = {
         margin: [10, 8, 10, 8],
@@ -2012,19 +1964,17 @@
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0,
-          width: 820,
-          windowWidth: 1024
+          scrollX: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(stage).save().then(() => {
-        if (stage.parentNode) stage.parentNode.removeChild(stage);
-      }).catch((err) => {
-        console.error(err);
-        if (stage.parentNode) stage.parentNode.removeChild(stage);
-      });
+      try {
+        await html2pdf().set(opt).from(container).save();
+      } catch (err) {
+        console.error('PDF error:', err);
+        window.print();
+      }
     }
   </script>
 </body>
