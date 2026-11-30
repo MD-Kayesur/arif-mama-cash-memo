@@ -1184,19 +1184,72 @@
       document.body.classList.toggle('handwriting-font', isInk);
     }
 
-    // Direct Download A4 PDF with all 4 Vouchers
+    // Direct Download A4 PDF with all 4 Vouchers (Perfect on Mobile and Desktop)
     function downloadA4PDF() {
-      const element = document.getElementById('a4-container');
-      
+      const container = document.getElementById('a4-container');
+      if (!container) return;
+
+      // Create an off-screen staging wrapper locked to standard A4 desktop width (794px = 210mm at 96 DPI)
+      const stage = document.createElement('div');
+      stage.style.position = 'fixed';
+      stage.style.left = '-9999px';
+      stage.style.top = '0';
+      stage.style.width = '794px';
+      stage.style.minWidth = '794px';
+      stage.style.maxWidth = '794px';
+      stage.style.background = '#ffffff';
+      stage.style.padding = '8px 12px';
+      stage.style.boxSizing = 'border-box';
+      stage.style.zIndex = '-99999';
+
+      const clone = container.cloneNode(true);
+      clone.style.width = '100%';
+      clone.style.maxWidth = '100%';
+      clone.style.boxShadow = 'none';
+      clone.style.border = 'none';
+      clone.style.padding = '0';
+
+      // Copy all live input values
+      const origInputs = container.querySelectorAll('input, select, textarea');
+      const cloneInputs = clone.querySelectorAll('input, select, textarea');
+      origInputs.forEach((inp, idx) => {
+        if (cloneInputs[idx]) {
+          cloneInputs[idx].value = inp.value;
+        }
+      });
+
+      // Copy checkbox states
+      const origChecks = container.querySelectorAll('.corp-checkbox');
+      const cloneChecks = clone.querySelectorAll('.corp-checkbox');
+      origChecks.forEach((chk, idx) => {
+        if (cloneChecks[idx]) {
+          if (chk.classList.contains('checked')) cloneChecks[idx].classList.add('checked');
+          else cloneChecks[idx].classList.remove('checked');
+        }
+      });
+
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
       const opt = {
-        margin: [4, 6, 4, 6],
+        margin: [4, 5, 4, 5],
         filename: `Fabrics_Repair_Team_4_Voucher_Sheet_${currentStyle.toUpperCase()}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2.2, useCORS: true, letterRendering: true },
+        html2canvas: { 
+          scale: 2.2, 
+          useCORS: true, 
+          letterRendering: true,
+          windowWidth: 1200 // Ensures exact desktop proportion even on mobile phones
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(element).save();
+      html2pdf().set(opt).from(stage).save().then(() => {
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+      }).catch((err) => {
+        console.error(err);
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+      });
     }
 
     // Initialize on load

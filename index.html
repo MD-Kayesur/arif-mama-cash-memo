@@ -1118,6 +1118,127 @@
         border-left: 1px solid rgba(255,255,255,0.4) !important;
       }
     }
+
+    /* ==========================================================================
+       PDF EXPORT STAGING (Guarantees 100% desktop print perfection on all mobile devices)
+       ========================================================================== */
+    .pdf-staging-mode {
+      width: 820px !important;
+      min-width: 820px !important;
+      max-width: 820px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-staging-mode .receipt-card-s1,
+    .pdf-staging-mode .receipt-card-corp {
+      width: 820px !important;
+      min-width: 820px !important;
+      max-width: 820px !important;
+      box-shadow: none !important;
+    }
+    .pdf-staging-mode .s1-header {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      padding: 16px 28px 12px 28px !important;
+    }
+    .pdf-staging-mode .s1-company-name {
+      font-size: 22px !important;
+      white-space: nowrap !important;
+    }
+    .pdf-staging-mode .s1-header-bar {
+      display: block !important;
+      flex: 1 !important;
+      margin: 0 18px 0 16px !important;
+    }
+    .pdf-staging-mode .s1-badge {
+      font-size: 15px !important;
+      padding: 5px 22px 5px 16px !important;
+    }
+    .pdf-staging-mode .s1-body {
+      padding: 14px 28px 16px 28px !important;
+    }
+    .pdf-staging-mode .s1-row {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      margin-bottom: 14px !important;
+    }
+    .pdf-staging-mode .s1-row.row-no-date {
+      flex-wrap: nowrap !important;
+    }
+    .pdf-staging-mode .s1-date-container {
+      margin-left: 20px !important;
+    }
+    .pdf-staging-mode .s1-row-multi,
+    .pdf-staging-mode .corp-row-multi {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      gap: 16px !important;
+      margin-bottom: 14px !important;
+    }
+    .pdf-staging-mode .s1-col,
+    .pdf-staging-mode .corp-col {
+      flex: 1 !important;
+      display: flex !important;
+    }
+    .pdf-staging-mode .s1-bottom-row {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+    .pdf-staging-mode .s1-tk-box {
+      width: 185px !important;
+      height: 38px !important;
+    }
+    .pdf-staging-mode .s1-footer {
+      display: flex !important;
+      flex-direction: row !important;
+      height: 40px !important;
+    }
+    .pdf-staging-mode .s1-footer-left {
+      padding: 8px 20px !important;
+      font-size: 11.5px !important;
+    }
+    .pdf-staging-mode .s1-footer-right {
+      min-width: 180px !important;
+      width: 180px !important;
+      border-top: none !important;
+      border-left: 1px solid rgba(255,255,255,0.4) !important;
+    }
+    .pdf-staging-mode .corp-header {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      padding: 12px 24px !important;
+    }
+    .pdf-staging-mode .corp-brand-box {
+      min-width: 155px !important;
+    }
+    .pdf-staging-mode .corp-address-box {
+      border-left: 1px solid rgba(0,0,0,0.08) !important;
+      border-top: none !important;
+      padding: 0 16px !important;
+      margin-top: 0 !important;
+      width: auto !important;
+    }
+    .pdf-staging-mode .corp-bottom-row {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: flex-end !important;
+    }
+    .pdf-staging-mode .corp-sigs-container {
+      width: auto !important;
+      gap: 24px !important;
+    }
+    .pdf-staging-mode .corp-bottom-accent-grey,
+    .pdf-staging-mode .corp-bottom-accent-gold {
+      display: block !important;
+    }
   </style>
 </head>
 <body>
@@ -1807,42 +1928,124 @@
       window.print();
     }
 
-    // Direct Download as PDF (Single Receipt)
+    // Direct Download as PDF (Single Receipt - Perfect on Mobile and Desktop)
     function downloadSinglePDF(wrapperId, filename) {
       const wrapper = document.getElementById(wrapperId);
       const card = wrapper.querySelector('.receipt-card-s1, .receipt-card-corp');
-      
+      if (!card) return;
+
+      // Create an off-screen staging wrapper locked to 820px desktop width
+      const stage = document.createElement('div');
+      stage.className = 'pdf-staging-mode';
+      stage.style.position = 'fixed';
+      stage.style.left = '-9999px';
+      stage.style.top = '0';
+      stage.style.zIndex = '-99999';
+
+      // Clone the card
+      const clone = card.cloneNode(true);
+
+      // Copy live input values
+      const origInputs = card.querySelectorAll('input, select, textarea');
+      const cloneInputs = clone.querySelectorAll('input, select, textarea');
+      origInputs.forEach((inp, idx) => {
+        if (cloneInputs[idx]) {
+          cloneInputs[idx].value = inp.value;
+        }
+      });
+
+      // Copy checkbox states
+      const origChecks = card.querySelectorAll('.corp-checkbox');
+      const cloneChecks = clone.querySelectorAll('.corp-checkbox');
+      origChecks.forEach((chk, idx) => {
+        if (cloneChecks[idx]) {
+          if (chk.classList.contains('checked')) {
+            cloneChecks[idx].classList.add('checked');
+          } else {
+            cloneChecks[idx].classList.remove('checked');
+          }
+        }
+      });
+
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
       const opt = {
         margin: [10, 8, 10, 8],
         filename: filename || 'Fabrics_Repair_Team_Receipt.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2.5, useCORS: true, letterRendering: true },
+        html2canvas: { 
+          scale: 2.5, 
+          useCORS: true, 
+          letterRendering: true,
+          windowWidth: 1200 // Ensures desktop resolution even on small mobile screens
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
 
-      html2pdf().set(opt).from(card).save();
+      html2pdf().set(opt).from(stage).save().then(() => {
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+      }).catch((err) => {
+        console.error(err);
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+      });
     }
 
     // Direct Download as PDF (All Receipts)
     function downloadAllPDF() {
-      // Show all wrappers
-      const wrappers = document.querySelectorAll('.receipt-wrapper');
-      wrappers.forEach(w => w.classList.remove('hidden'));
+      // Create off-screen container for all 3 cards
+      const stage = document.createElement('div');
+      stage.className = 'pdf-staging-mode';
+      stage.style.position = 'fixed';
+      stage.style.left = '-9999px';
+      stage.style.top = '0';
+      stage.style.zIndex = '-99999';
+      stage.style.display = 'flex';
+      stage.style.flexDirection = 'column';
+      stage.style.gap = '30px';
 
-      const container = document.querySelector('.receipts-container');
-      const infoBars = document.querySelectorAll('.receipt-info-bar');
-      infoBars.forEach(bar => bar.style.display = 'none');
+      ['wrap-s1', 'wrap-s2', 'wrap-s3'].forEach(id => {
+        const wrap = document.getElementById(id);
+        const card = wrap ? wrap.querySelector('.receipt-card-s1, .receipt-card-corp') : null;
+        if (card) {
+          const clone = card.cloneNode(true);
+          const origInputs = card.querySelectorAll('input, select, textarea');
+          const cloneInputs = clone.querySelectorAll('input, select, textarea');
+          origInputs.forEach((inp, idx) => {
+            if (cloneInputs[idx]) cloneInputs[idx].value = inp.value;
+          });
+          const origChecks = card.querySelectorAll('.corp-checkbox');
+          const cloneChecks = clone.querySelectorAll('.corp-checkbox');
+          origChecks.forEach((chk, idx) => {
+            if (cloneChecks[idx]) {
+              if (chk.classList.contains('checked')) cloneChecks[idx].classList.add('checked');
+              else cloneChecks[idx].classList.remove('checked');
+            }
+          });
+          stage.appendChild(clone);
+        }
+      });
+
+      document.body.appendChild(stage);
 
       const opt = {
         margin: [10, 8, 10, 8],
         filename: 'Fabrics_Repair_Team_All_Receipts.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2.2, useCORS: true, letterRendering: true },
+        html2canvas: { 
+          scale: 2.2, 
+          useCORS: true, 
+          letterRendering: true,
+          windowWidth: 1200 
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(container).save().then(() => {
-        infoBars.forEach(bar => bar.style.display = '');
+      html2pdf().set(opt).from(stage).save().then(() => {
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
+      }).catch((err) => {
+        console.error(err);
+        if (stage.parentNode) stage.parentNode.removeChild(stage);
       });
     }
   </script>
