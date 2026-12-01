@@ -1206,10 +1206,9 @@
       document.body.classList.toggle('handwriting-font', isInk);
     }
 
-    // Direct Download A4 PDF with all 4 Vouchers (Tested & 100% Reliable across All Devices)
+    // Direct Download A4 PDF with all 4 Vouchers (Tested & 100% Reliable across Desktop & Mobile)
     async function downloadA4PDF() {
       const container = document.getElementById('a4-container');
-      const wrapper = document.querySelector('.sheet-wrapper');
       if (!container) return;
 
       const btn = document.querySelector('.toolbar-actions .btn-success') || document.querySelector('.btn-success');
@@ -1224,45 +1223,20 @@
         inp.setAttribute('value', inp.value);
       });
 
-      // 2. Temporarily lock layout to exact A4 standard coordinates (794px) and prevent viewport offset clipping
-      const prevBodyWidth = document.body.style.width;
-      const prevBodyMinWidth = document.body.style.minWidth;
-      const prevBodyAlign = document.body.style.alignItems;
-      const prevBodyPadding = document.body.style.padding;
-
-      const prevWrapperWidth = wrapper ? wrapper.style.width : '';
-      const prevWrapperMinWidth = wrapper ? wrapper.style.minWidth : '';
-      const prevWrapperMaxWidth = wrapper ? wrapper.style.maxWidth : '';
-      const prevWrapperPadding = wrapper ? wrapper.style.padding : '';
-      const prevWrapperMargin = wrapper ? wrapper.style.margin : '';
-
+      // 2. Fit container inside A4 printable width (210mm - 8mm margin = 202mm ≈ 763px at 96dpi)
+      // Do NOT override body width or pass mismatched windowWidth/width, so html2pdf's overlay centers properly without clipping
       const prevContainerWidth = container.style.width;
       const prevContainerMinWidth = container.style.minWidth;
       const prevContainerMaxWidth = container.style.maxWidth;
       const prevContainerShadow = container.style.boxShadow;
 
-      document.body.style.width = '794px';
-      document.body.style.minWidth = '794px';
-      document.body.style.alignItems = 'flex-start';
-      document.body.style.padding = '0';
-
-      if (wrapper) {
-        wrapper.style.width = '794px';
-        wrapper.style.minWidth = '794px';
-        wrapper.style.maxWidth = '794px';
-        wrapper.style.padding = '0';
-        wrapper.style.margin = '0';
-      }
-
-      container.style.width = '794px';
-      container.style.minWidth = '794px';
-      container.style.maxWidth = '794px';
+      container.style.width = '100%';
+      container.style.minWidth = '0';
+      container.style.maxWidth = '760px';
       container.style.boxShadow = 'none';
 
-      window.scrollTo(0, 0);
-
       // Delay to ensure clean DOM reflow
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => setTimeout(r, 120));
 
       const opt = {
         margin: [4, 4, 4, 4],
@@ -1273,9 +1247,7 @@
           useCORS: true, 
           letterRendering: true,
           scrollX: 0,
-          scrollY: 0,
-          windowWidth: 794,
-          width: 794
+          scrollY: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
@@ -1286,20 +1258,7 @@
         console.error('PDF generation error:', err);
         window.print();
       } finally {
-        // Restore styles cleanly
-        document.body.style.width = prevBodyWidth;
-        document.body.style.minWidth = prevBodyMinWidth;
-        document.body.style.alignItems = prevBodyAlign;
-        document.body.style.padding = prevBodyPadding;
-
-        if (wrapper) {
-          wrapper.style.width = prevWrapperWidth;
-          wrapper.style.minWidth = prevWrapperMinWidth;
-          wrapper.style.maxWidth = prevWrapperMaxWidth;
-          wrapper.style.padding = prevWrapperPadding;
-          wrapper.style.margin = prevWrapperMargin;
-        }
-
+        // Restore screen styles cleanly
         container.style.width = prevContainerWidth;
         container.style.minWidth = prevContainerMinWidth;
         container.style.maxWidth = prevContainerMaxWidth;

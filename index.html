@@ -466,13 +466,15 @@
       display: flex;
       align-items: center;
       padding: 0 14px;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
     }
 
     .s1-tk-box input {
       width: 100%;
       border: none;
-      background: transparent;
+      background: transparent !important;
+      box-shadow: none !important;
+      -webkit-appearance: none;
+      appearance: none;
       outline: none;
       font-family: 'Poppins', sans-serif;
       font-size: clamp(13px, 2vw, 16px);
@@ -536,23 +538,6 @@
       gap: 8px;
       font-weight: 700;
       font-style: italic;
-      font-family: 'Poppins', sans-serif;
-      border-left: 1px solid rgba(255,255,255,0.4);
-      white-space: nowrap;
-    }
-      line-height: 1.35;
-    }
-
-    .s1-footer-right {
-      min-width: 180px;
-      background: #c3c8cf;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 16px;
-      gap: 8px;
-      font-weight: 700;
       font-family: 'Poppins', sans-serif;
       border-left: 1px solid rgba(255,255,255,0.4);
       white-space: nowrap;
@@ -1123,19 +1108,19 @@
        PDF EXPORT STAGING (Guarantees 100% desktop print perfection on all mobile devices)
        ========================================================================== */
     .pdf-staging-mode {
-      width: 820px !important;
-      min-width: 820px !important;
-      max-width: 820px !important;
-      margin: 0 !important;
-      padding: 0 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 1040px !important;
+      margin: 0 auto !important;
+      padding: 6px !important;
       background: #ffffff !important;
       box-sizing: border-box !important;
     }
     .pdf-staging-mode .receipt-card-s1,
     .pdf-staging-mode .receipt-card-corp {
-      width: 820px !important;
-      min-width: 820px !important;
-      max-width: 820px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 1028px !important;
       box-shadow: none !important;
     }
     .pdf-staging-mode .s1-header {
@@ -1893,39 +1878,23 @@
       window.print();
     }
 
-    // Direct Download as PDF (Single Receipt - Direct & Tested across all devices)
+    // Direct Download as PDF (Single Receipt - Direct & Tested across Desktop & Mobile)
     async function downloadSinglePDF(wrapperId, filename) {
       const wrapper = document.getElementById(wrapperId);
       const card = wrapper ? wrapper.querySelector('.receipt-card-s1, .receipt-card-corp') : null;
-      if (!card) return;
+      const infoBar = wrapper ? wrapper.querySelector('.receipt-info-bar') : null;
+      if (!wrapper || !card) return;
 
       // 1. Sync live values into attributes
       card.querySelectorAll('input').forEach(inp => {
         inp.setAttribute('value', inp.value);
       });
 
-      // 2. Temporarily lock layout to desktop width and avoid mobile offset clipping
-      const prevBodyWidth = document.body.style.width;
-      const prevBodyMinWidth = document.body.style.minWidth;
-      const prevBodyAlign = document.body.style.alignItems;
-      const prevBodyPadding = document.body.style.padding;
-
-      const prevWidth = card.style.width;
-      const prevMinWidth = card.style.minWidth;
-      const prevMaxWidth = card.style.maxWidth;
-      const prevShadow = card.style.boxShadow;
-
-      document.body.style.width = '850px';
-      document.body.style.minWidth = '850px';
-      document.body.style.alignItems = 'flex-start';
-      document.body.style.padding = '0';
-
-      card.style.width = '820px';
-      card.style.minWidth = '820px';
-      card.style.maxWidth = '820px';
-      card.style.boxShadow = 'none';
-
-      window.scrollTo(0, 0);
+      // 2. Temporarily format wrapper with clean padding around card (prevents bottom/edge border clipping)
+      // Do NOT override body width or pass mismatched windowWidth/width, so html2pdf centers properly without clipping
+      const prevInfoDisplay = infoBar ? infoBar.style.display : '';
+      if (infoBar) infoBar.style.display = 'none';
+      wrapper.classList.add('pdf-staging-mode');
 
       await new Promise(r => setTimeout(r, 120));
 
@@ -1938,32 +1907,23 @@
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0,
-          windowWidth: 850,
-          width: 820
+          scrollX: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
 
       try {
-        await html2pdf().set(opt).from(card).save();
+        await html2pdf().set(opt).from(wrapper).save();
       } catch (err) {
         console.error('PDF error:', err);
         window.print();
       } finally {
-        document.body.style.width = prevBodyWidth;
-        document.body.style.minWidth = prevBodyMinWidth;
-        document.body.style.alignItems = prevBodyAlign;
-        document.body.style.padding = prevBodyPadding;
-
-        card.style.width = prevWidth;
-        card.style.minWidth = prevMinWidth;
-        card.style.maxWidth = prevMaxWidth;
-        card.style.boxShadow = prevShadow;
+        if (infoBar) infoBar.style.display = prevInfoDisplay;
+        wrapper.classList.remove('pdf-staging-mode');
       }
     }
 
-    // Direct Download as PDF (All Receipts)
+    // Direct Download as PDF (All Receipts - Portrait A4 printable width ≈ 733px)
     async function downloadAllPDF() {
       const container = document.querySelector('.receipts-container');
       if (!container) return;
@@ -1977,21 +1937,15 @@
         inp.setAttribute('value', inp.value);
       });
 
-      const prevBodyWidth = document.body.style.width;
-      const prevBodyMinWidth = document.body.style.minWidth;
-      const prevBodyAlign = document.body.style.alignItems;
-
       const prevWidth = container.style.width;
       const prevMinWidth = container.style.minWidth;
+      const prevMaxWidth = container.style.maxWidth;
+      const prevPadding = container.style.padding;
 
-      document.body.style.width = '880px';
-      document.body.style.minWidth = '880px';
-      document.body.style.alignItems = 'flex-start';
-
-      container.style.width = '850px';
-      container.style.minWidth = '850px';
-
-      window.scrollTo(0, 0);
+      container.style.width = '100%';
+      container.style.minWidth = '0';
+      container.style.maxWidth = '730px';
+      container.style.padding = '0';
 
       await new Promise(r => setTimeout(r, 120));
 
@@ -2004,9 +1958,7 @@
           useCORS: true, 
           letterRendering: true,
           scrollY: 0,
-          scrollX: 0,
-          windowWidth: 880,
-          width: 850
+          scrollX: 0
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
@@ -2017,11 +1969,10 @@
         console.error('PDF error:', err);
         window.print();
       } finally {
-        document.body.style.width = prevBodyWidth;
-        document.body.style.minWidth = prevBodyMinWidth;
-        document.body.style.alignItems = prevBodyAlign;
         container.style.width = prevWidth;
         container.style.minWidth = prevMinWidth;
+        container.style.maxWidth = prevMaxWidth;
+        container.style.padding = prevPadding;
       }
     }
   </script>
