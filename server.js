@@ -32,6 +32,7 @@ const server = http.createServer((req, res) => {
     }
   });
 });
+// server port
 
 server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}/`);
